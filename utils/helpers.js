@@ -8,7 +8,12 @@ const slugify = (text) => {
     .replace(/^-+|-+$/g, "");
 };
 
-const uniqueSlug = async (db, table, text, { fallback = "item", excludeId } = {}) => {
+const uniqueSlug = async (
+  db,
+  table,
+  text,
+  { fallback = "item", excludeId } = {},
+) => {
   const base = slugify(text) || fallback;
   let candidate = base;
   for (let n = 2; ; n++) {
@@ -31,13 +36,13 @@ const backPath = (req, fallback = "/") => {
   try {
     const url = new URL(ref, "http://placeholder.invalid");
     const host = req.get("host");
-    const sameSite = url.host === "placeholder.invalid" || (host && url.host === host);
+    const sameSite =
+      url.host === "placeholder.invalid" || (host && url.host === host);
     const target = url.pathname + url.search;
     if (sameSite && target.startsWith("/") && !target.startsWith("//")) {
       return target;
     }
-  } catch {
-  }
+  } catch {}
   return fallback;
 };
 
@@ -62,7 +67,7 @@ const isUniqueViolation = (err, column) => {
   return Boolean(
     err &&
       err.code === "SQLITE_CONSTRAINT_UNIQUE" &&
-      (!column || String(err.message).includes(column))
+      (!column || String(err.message).includes(column)),
   );
 };
 

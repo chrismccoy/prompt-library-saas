@@ -60,10 +60,13 @@ class AuthService {
   }
 
   async completePasswordReset(email, token, newPassword) {
-    if (typeof newPassword !== "string" || newPassword.length < MIN_PASSWORD_LENGTH) {
+    if (
+      typeof newPassword !== "string" ||
+      newPassword.length < MIN_PASSWORD_LENGTH
+    ) {
       throw new AppError(
         `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
-        400
+        400,
       );
     }
 

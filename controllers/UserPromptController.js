@@ -46,7 +46,10 @@ class UserPromptController {
 
     const parsed = promptSchema.safeParse(req.body);
     if (!parsed.success) {
-      req.session.flash = { type: "error", message: parsed.error.issues[0].message };
+      req.session.flash = {
+        type: "error",
+        message: parsed.error.issues[0].message,
+      };
       return res.redirect("/dashboard/my-prompts/new");
     }
 
@@ -80,8 +83,13 @@ class UserPromptController {
 
     const parsed = promptSchema.safeParse(req.body);
     if (!parsed.success) {
-      req.session.flash = { type: "error", message: parsed.error.issues[0].message };
-      return res.redirect(`/dashboard/my-prompts/${encodeURIComponent(req.params.id)}/edit`);
+      req.session.flash = {
+        type: "error",
+        message: parsed.error.issues[0].message,
+      };
+      return res.redirect(
+        `/dashboard/my-prompts/${encodeURIComponent(req.params.id)}/edit`,
+      );
     }
 
     const updated = await this.repo.update(req.params.id, userId, parsed.data);

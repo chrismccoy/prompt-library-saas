@@ -33,7 +33,7 @@ const serve = (app) =>
       resolve({
         url: `http://127.0.0.1:${server.address().port}`,
         close: () => new Promise((r) => server.close(r)),
-      })
+      }),
     );
   });
 
@@ -43,11 +43,19 @@ describe("item 23: validate middleware", () => {
     const mw = require("../middleware/validate")(z.object({ n: z.number() }));
 
     await assert.rejects(
-      mw(makeReq({ method: "POST", body: { n: "x" }, acceptsHtml: false }), makeRes(), () => {}),
-      { statusCode: 400, message: /^n: / }
+      mw(
+        makeReq({ method: "POST", body: { n: "x" }, acceptsHtml: false }),
+        makeRes(),
+        () => {},
+      ),
+      { statusCode: 400, message: /^n: / },
     );
 
-    const req = makeReq({ method: "POST", body: {}, headers: { referer: "/form" } });
+    const req = makeReq({
+      method: "POST",
+      body: {},
+      headers: { referer: "/form" },
+    });
     const res = makeRes();
     await mw(req, res, () => {});
     assert.equal(res.redirectedTo, "/form");
@@ -57,7 +65,9 @@ describe("item 23: validate middleware", () => {
 
 describe("item 24: duplicate webhook route", () => {
   test("the checkout router no longer defines the Stripe webhook", () => {
-    const router = require("../routes/checkout.routes")(new Proxy({}, { get: () => () => {} }));
+    const router = require("../routes/checkout.routes")(
+      new Proxy({}, { get: () => () => {} }),
+    );
     const paths = router.stack.filter((l) => l.route).map((l) => l.route.path);
     assert.equal(paths.includes("/webhook/stripe"), false);
   });
@@ -66,12 +76,19 @@ describe("item 24: duplicate webhook route", () => {
 describe("item 25: config", () => {
   test("dead variables are gone and TRUST_PROXY is parsed", () => {
     const config = require("../config");
-    for (const key of ["PAYPAL_WEBHOOK_ID", "STRIPE_PUBLISHABLE_KEY", "ENABLE_ADVANCED_FILTERING"]) {
+    for (const key of [
+      "PAYPAL_WEBHOOK_ID",
+      "STRIPE_PUBLISHABLE_KEY",
+      "ENABLE_ADVANCED_FILTERING",
+    ]) {
       assert.equal(key in config, false, key);
     }
-    const r = runNode('console.log(JSON.stringify(require("./config").TRUST_PROXY))', {
-      TRUST_PROXY: "1",
-    });
+    const r = runNode(
+      'console.log(JSON.stringify(require("./config").TRUST_PROXY))',
+      {
+        TRUST_PROXY: "1",
+      },
+    );
     assert.equal(r.stdout.trim().split("\n").pop(), "1");
   });
 
@@ -95,7 +112,9 @@ describe("item 27: server", () => {
     const { app } = require("../server");
     const srv = await serve(app);
     try {
-      const r = await fetch(`${srv.url}/no/such/page`, { headers: { accept: "application/json" } });
+      const r = await fetch(`${srv.url}/no/such/page`, {
+        headers: { accept: "application/json" },
+      });
       assert.equal(r.status, 404);
       assert.deepEqual(await r.json(), {
         error: "The requested resource was not found.",
@@ -118,7 +137,10 @@ describe("item 27: server", () => {
     `;
     const child = spawn(process.execPath, ["-e", script], {
       cwd: ROOT,
-      env: { ...process.env, BACKUP_PATH: fs.mkdtempSync(path.join(require("os").tmpdir(), "bk-")) },
+      env: {
+        ...process.env,
+        BACKUP_PATH: fs.mkdtempSync(path.join(require("os").tmpdir(), "bk-")),
+      },
       stdio: "ignore",
     });
     const code = await new Promise((resolve) => {
@@ -138,7 +160,11 @@ describe("item 28: error handler", () => {
   test("an oversized upload is a 400 with a clear message", () => {
     const multer = require("multer");
     const res = makeRes();
-    errorHandler(new multer.MulterError("LIMIT_FILE_SIZE"), makeReq({ xhr: true, is: () => false }), res);
+    errorHandler(
+      new multer.MulterError("LIMIT_FILE_SIZE"),
+      makeReq({ xhr: true, is: () => false }),
+      res,
+    );
     assert.equal(res.statusCode, 400);
     assert.match(res.body.error, /too large/);
   });
@@ -149,12 +175,19 @@ describe("item 28: error handler", () => {
     errorHandler(
       new AppError("Upgrade required.", 403),
       makeReq({ is: (t) => t === "application/json", accepts: () => "html" }),
-      json
+      json,
     );
-    assert.deepEqual(json.body, { error: "Upgrade required.", code: "APP_ERROR" });
+    assert.deepEqual(json.body, {
+      error: "Upgrade required.",
+      code: "APP_ERROR",
+    });
 
     const html = makeRes();
-    errorHandler(new AppError("Nope", 404), makeReq({ is: () => false, accepts: () => "html" }), html);
+    errorHandler(
+      new AppError("Nope", 404),
+      makeReq({ is: () => false, accepts: () => "html" }),
+      html,
+    );
     assert.equal(html.rendered.view, "pages/error");
   });
 });
@@ -170,7 +203,7 @@ describe("item 29: repositories instead of raw queries", () => {
       repos.sales,
       repos.engines,
       repos.purchases,
-      repos.interactions
+      repos.interactions,
     );
     const user = await addUser(db);
     await repos.users.grantEntitlement(user, "ALL_LIBRARY");
@@ -201,10 +234,20 @@ describe("item 29: repositories instead of raw queries", () => {
 describe("item 30: no res.redirect('back')", () => {
   test("no source file uses the deprecated magic string", () => {
     const offenders = [];
-    for (const dir of ["controllers", "middleware", "routes", "services", "utils"]) {
+    for (const dir of [
+      "controllers",
+      "middleware",
+      "routes",
+      "services",
+      "utils",
+    ]) {
       for (const f of fs.readdirSync(path.join(ROOT, dir))) {
         const src = fs.readFileSync(path.join(ROOT, dir, f), "utf8");
-        if (/res\.redirect\(\s*["']back["']\s*\)/.test(src.replace(/\/\*[\s\S]*?\*\//g, ""))) {
+        if (
+          /res\.redirect\(\s*["']back["']\s*\)/.test(
+            src.replace(/\/\*[\s\S]*?\*\//g, ""),
+          )
+        ) {
           offenders.push(`${dir}/${f}`);
         }
       }
@@ -215,11 +258,23 @@ describe("item 30: no res.redirect('back')", () => {
 
 describe("item 31: injected dependencies are the ones used", () => {
   test("the exporter is injected into the library controller", () => {
-    const services = { exporter: { generateTextBuffer() {} }, auth: {}, order: {} };
+    const services = {
+      exporter: { generateTextBuffer() {} },
+      auth: {},
+      order: {},
+    };
     const repos = require("../repositories")(db);
-    const controllers = require("../controllers")(services, repos, db, require("../config"));
+    const controllers = require("../controllers")(
+      services,
+      repos,
+      db,
+      require("../config"),
+    );
     assert.equal(controllers.library.exporter, services.exporter);
-    assert.equal(controllers.public.config.APP_URL, require("../config").APP_URL);
+    assert.equal(
+      controllers.public.config.APP_URL,
+      require("../config").APP_URL,
+    );
   });
 });
 
@@ -249,21 +304,33 @@ describe("item 33: cache, logger, timestamps and search index", () => {
     const pino = require("pino");
     const { REDACT_PATHS } = require("../utils/logger");
     const lines = [];
-    const log = pino({ redact: [...REDACT_PATHS] }, { write: (l) => lines.push(l) });
-    log.info({ user: { password_hash: "HASH", token: "TOK" }, body: { password: "PW" } }, "x");
+    const log = pino(
+      { redact: [...REDACT_PATHS] },
+      { write: (l) => lines.push(l) },
+    );
+    log.info(
+      {
+        user: { password_hash: "HASH", token: "TOK" },
+        body: { password: "PW" },
+      },
+      "x",
+    );
     assert.doesNotMatch(lines.join(""), /HASH|TOK|PW/);
   });
 
   test("newsletter sign-ups store a text timestamp", async () => {
     const NewsletterRepository = require("../repositories/NewsletterRepository");
     await new NewsletterRepository(db).subscribe("a@b.test");
-    const [row] = await db.raw("select typeof(created_at) t from newsletter_subscribers");
+    const [row] = await db.raw(
+      "select typeof(created_at) t from newsletter_subscribers",
+    );
     assert.equal(row.t, "text");
   });
 
   test("the search index follows inserts, updates and deletes by itself", async () => {
     const id = await addPrompt(db, { title: "Zebra crossing" });
-    const search = async (q) => db.raw("select rowid from prompts_fts where prompts_fts match ?", [q]);
+    const search = async (q) =>
+      db.raw("select rowid from prompts_fts where prompts_fts match ?", [q]);
     assert.equal((await search("zebra")).length, 1);
 
     await db("prompts").where({ id }).update({ title: "Giraffe" });
@@ -278,13 +345,22 @@ describe("item 33: cache, logger, timestamps and search index", () => {
     const legacy = await makeDb();
     try {
       await legacy.migrate.down();
-      await legacy("coupons").insert({ code: "OLD", discount_percent: 5, expires_at: "2030-01-01" });
-      await legacy.raw("insert into newsletter_subscribers (email, created_at) values ('x@y.z', 1700000000000)");
+      await legacy("coupons").insert({
+        code: "OLD",
+        discount_percent: 5,
+        expires_at: "2030-01-01",
+      });
+      await legacy.raw(
+        "insert into newsletter_subscribers (email, created_at) values ('x@y.z', 1700000000000)",
+      );
       await legacy.migrate.latest();
-      assert.equal((await legacy("coupons").first()).expires_at, "2030-01-01 23:59:59");
+      assert.equal(
+        (await legacy("coupons").first()).expires_at,
+        "2030-01-01 23:59:59",
+      );
       assert.equal(
         (await legacy("newsletter_subscribers").first()).created_at,
-        "2023-11-14 22:13:20"
+        "2023-11-14 22:13:20",
       );
     } finally {
       await legacy.destroy();

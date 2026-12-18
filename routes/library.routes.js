@@ -12,7 +12,7 @@ module.exports = (c, collectionController) => {
   router.post(
     "/playlists/:id/follow",
     requireAuth,
-    collectionController.toggleFollow
+    collectionController.toggleFollow,
   );
 
   router.get("/", c.index);

@@ -20,7 +20,9 @@ const promptSchema = z.object({
     .string({ error: "Content is required." })
     .trim()
     .min(1, { error: "Content is required." }),
-  status: z.enum(["DRAFT", "PUBLISHED"], { error: "Status must be DRAFT or PUBLISHED." }),
+  status: z.enum(["DRAFT", "PUBLISHED"], {
+    error: "Status must be DRAFT or PUBLISHED.",
+  }),
   is_free: z.any().optional(),
   category_id: z.string().optional(),
   engine_id: z.string().optional(),
@@ -63,7 +65,7 @@ const couponSchema = z.object({
     .pipe(
       z.string().regex(SalesRepository.COUPON_CODE_PATTERN, {
         error: "Code must be 3 to 32 letters, digits, - or _.",
-      })
+      }),
     ),
   discount_percent: z.coerce
     .number({ error: "Discount must be a number." })
@@ -85,11 +87,21 @@ const parsePage = (value) => {
 };
 
 const uploadedNames = (req) => {
-  return [...(req.files || []), ...(req.file ? [req.file] : [])].map((f) => f.filename);
+  return [...(req.files || []), ...(req.file ? [req.file] : [])].map(
+    (f) => f.filename,
+  );
 };
 
 class AdminController {
-  constructor(promptRepo, categoryRepo, userRepo, salesRepo, engineRepo, purchaseRepo, interactionRepo) {
+  constructor(
+    promptRepo,
+    categoryRepo,
+    userRepo,
+    salesRepo,
+    engineRepo,
+    purchaseRepo,
+    interactionRepo,
+  ) {
     this.prompts = promptRepo;
     this.categories = categoryRepo;
     this.users = userRepo;
@@ -124,7 +136,10 @@ class AdminController {
   createEngine = async (req, res) => {
     const parsed = engineSchema.safeParse(req.body);
     if (!parsed.success) {
-      req.session.flash = { type: "error", message: parsed.error.issues[0].message };
+      req.session.flash = {
+        type: "error",
+        message: parsed.error.issues[0].message,
+      };
       return res.redirect("/admin/engines");
     }
     const { name, color_hex } = parsed.data;
@@ -154,7 +169,9 @@ class AdminController {
 
   listPrompts = async (req, res) => {
     const page = parsePage(req.query.page);
-    const status = ["DRAFT", "PUBLISHED"].includes(req.query.status) ? req.query.status : "";
+    const status = ["DRAFT", "PUBLISHED"].includes(req.query.status)
+      ? req.query.status
+      : "";
 
     const result = await this.prompts.list({
       limit: 30,
@@ -194,7 +211,10 @@ class AdminController {
     }
 
     try {
-      const promptId = await this.prompts.save({ ...parsed.data, ...(id ? { id } : {}) });
+      const promptId = await this.prompts.save({
+        ...parsed.data,
+        ...(id ? { id } : {}),
+      });
       for (const file of req.files || []) {
         await this.prompts.addImage(promptId, file);
       }
@@ -202,7 +222,9 @@ class AdminController {
       return { id: promptId };
     } catch (e) {
       await removeUploads(uploadedNames(req));
-      return { error: this.errorMessage(req, e, "The prompt could not be saved.") };
+      return {
+        error: this.errorMessage(req, e, "The prompt could not be saved."),
+      };
     }
   }
 
@@ -287,7 +309,10 @@ class AdminController {
   };
 
   deleteImage = async (req, res) => {
-    const filename = await this.prompts.deleteImage(req.params.id, req.params.imageId);
+    const filename = await this.prompts.deleteImage(
+      req.params.id,
+      req.params.imageId,
+    );
 
     if (filename) {
       await removeUploads([filename]);
@@ -313,7 +338,10 @@ class AdminController {
   createCategory = async (req, res) => {
     const parsed = categorySchema.safeParse(req.body);
     if (!parsed.success) {
-      req.session.flash = { type: "error", message: parsed.error.issues[0].message };
+      req.session.flash = {
+        type: "error",
+        message: parsed.error.issues[0].message,
+      };
       return res.redirect("/admin/categories");
     }
 
@@ -378,7 +406,10 @@ class AdminController {
   createCoupon = async (req, res) => {
     const parsed = couponSchema.safeParse(req.body);
     if (!parsed.success) {
-      req.session.flash = { type: "error", message: parsed.error.issues[0].message };
+      req.session.flash = {
+        type: "error",
+        message: parsed.error.issues[0].message,
+      };
       return res.redirect("/admin/coupons");
     }
 

@@ -6,9 +6,14 @@ const REDACT_PATHS = Object.freeze([
   "req.headers.cookie",
   'req.headers["stripe-signature"]',
   'res.headers["set-cookie"]',
-  ...["password", "password_hash", "token", "newPassword", "access_token", "_csrf"].flatMap(
-    (key) => [key, `*.${key}`, `*.*.${key}`]
-  ),
+  ...[
+    "password",
+    "password_hash",
+    "token",
+    "newPassword",
+    "access_token",
+    "_csrf",
+  ].flatMap((key) => [key, `*.${key}`, `*.*.${key}`]),
 ]);
 
 const envOptions = () => {

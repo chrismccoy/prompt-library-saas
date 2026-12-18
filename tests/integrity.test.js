@@ -31,7 +31,7 @@ const makeOrders = (providers = {}) =>
     new PurchaseRepository(db),
     new UserRepository(db),
     new SalesRepository(db),
-    require("../config")
+    require("../config"),
   );
 
 const stripeEvent = (type, session) => ({
@@ -58,7 +58,9 @@ describe("item 16: payment fulfillment", () => {
       metadata: { couponCode: "SAVE10" },
     });
 
-    assert.deepEqual(await orders.processStripeWebhook(event), { success: true });
+    assert.deepEqual(await orders.processStripeWebhook(event), {
+      success: true,
+    });
     assert.equal((await orders.processStripeWebhook(event)).duplicate, true);
 
     const purchases = await db("purchases");
@@ -72,12 +74,17 @@ describe("item 16: payment fulfillment", () => {
     const base = { client_reference_id: String(user) };
 
     const pending = await orders.processStripeWebhook(
-      stripeEvent("checkout.session.completed", { ...base, payment_status: "unpaid" })
+      stripeEvent("checkout.session.completed", {
+        ...base,
+        payment_status: "unpaid",
+      }),
     );
     assert.equal(pending.pending, true);
     assert.equal((await db("purchases")).length, 0);
 
-    await orders.processStripeWebhook(stripeEvent("checkout.session.async_payment_succeeded", base));
+    await orders.processStripeWebhook(
+      stripeEvent("checkout.session.async_payment_succeeded", base),
+    );
     assert.equal((await db("purchases")).length, 1);
   });
 
@@ -90,7 +97,9 @@ describe("item 16: payment fulfillment", () => {
     };
     try {
       const result = await makeOrders().processStripeWebhook(
-        stripeEvent("checkout.session.completed", { client_reference_id: String(user) })
+        stripeEvent("checkout.session.completed", {
+          client_reference_id: String(user),
+        }),
       );
       assert.equal(result.success, true);
     } finally {
@@ -114,16 +123,22 @@ describe("item 16: payment fulfillment", () => {
         throw new Error("ORDER_ALREADY_CAPTURED");
       },
     };
-    const result = await makeOrders({ paypal }).processPaypalCapture("ORDER12345", user);
+    const result = await makeOrders({ paypal }).processPaypalCapture(
+      "ORDER12345",
+      user,
+    );
     assert.equal(result.duplicate, true);
   });
 
   test("PayPal: an unexpected capture response is a 502, not a TypeError", async () => {
     const user = await addUser(db);
     const paypal = { captureOrder: async () => ({ purchase_units: [] }) };
-    await assert.rejects(makeOrders({ paypal }).processPaypalCapture("ORDER12345", user), {
-      statusCode: 502,
-    });
+    await assert.rejects(
+      makeOrders({ paypal }).processPaypalCapture("ORDER12345", user),
+      {
+        statusCode: 502,
+      },
+    );
   });
 });
 
@@ -132,7 +147,8 @@ describe("item 17: reputation", () => {
     const user = await addUser(db);
     const prompt = await addPrompt(db);
     const repo = new InteractionRepository(db);
-    const score = async () => (await db("users").where({ id: user }).first()).reputation_score;
+    const score = async () =>
+      (await db("users").where({ id: user }).first()).reputation_score;
 
     await repo.vote(user, prompt, 1);
     await repo.vote(user, prompt, 1);
@@ -149,7 +165,12 @@ describe("item 18: transactions", () => {
     await db.schema.dropTable("prompt_tags");
     const repo = new PromptRepository(db);
     await assert.rejects(
-      repo.save({ title: "T", content: "C", status: "PUBLISHED", tags: "a, b" })
+      repo.save({
+        title: "T",
+        content: "C",
+        status: "PUBLISHED",
+        tags: "a, b",
+      }),
     );
     assert.equal((await db("prompts")).length, 0);
     assert.equal((await db("tags")).length, 0);
@@ -174,10 +195,12 @@ describe("item 18: transactions", () => {
   test("a remix that cannot count leaves no copy", async () => {
     const user = await addUser(db);
     await db.raw(
-      "CREATE TRIGGER block_count BEFORE UPDATE OF remix_count ON prompts BEGIN SELECT RAISE(ABORT, 'nope'); END"
+      "CREATE TRIGGER block_count BEFORE UPDATE OF remix_count ON prompts BEGIN SELECT RAISE(ABORT, 'nope'); END",
     );
     const repo = new UserPromptRepository(db);
-    await assert.rejects(repo.remix(user, { id: await addPrompt(db), title: "T", content: "C" }));
+    await assert.rejects(
+      repo.remix(user, { id: await addPrompt(db), title: "T", content: "C" }),
+    );
     assert.equal((await db("user_prompts")).length, 0);
   });
 });
@@ -186,8 +209,16 @@ describe("item 19: coupons", () => {
   test("expiry dates are compared correctly", async () => {
     const sales = new SalesRepository(db);
     const today = toSqlTimestamp().slice(0, 10);
-    await sales.createCoupon({ code: "OLD", discount_percent: 10, expires_at: "2020-01-01" });
-    await sales.createCoupon({ code: "TODAY", discount_percent: 10, expires_at: today });
+    await sales.createCoupon({
+      code: "OLD",
+      discount_percent: 10,
+      expires_at: "2020-01-01",
+    });
+    await sales.createCoupon({
+      code: "TODAY",
+      discount_percent: 10,
+      expires_at: today,
+    });
     await sales.createCoupon({ code: "FOREVER", discount_percent: 10 });
 
     assert.equal(await sales.findValidCoupon("old"), undefined);
@@ -198,7 +229,12 @@ describe("item 19: coupons", () => {
 
   test("the admin form rejects bad discounts and codes", async () => {
     const AdminController = require("../controllers/AdminController");
-    const admin = new AdminController(null, null, null, new SalesRepository(db));
+    const admin = new AdminController(
+      null,
+      null,
+      null,
+      new SalesRepository(db),
+    );
     for (const body of [
       { code: "NEG", discount_percent: "-5" },
       { code: "BIG", discount_percent: "150" },
@@ -216,14 +252,20 @@ describe("item 19: coupons", () => {
   test("a coupon that would make the price too small is refused", async () => {
     const sales = new SalesRepository(db);
     await sales.createCoupon({ code: "FREE", discount_percent: 100 });
-    await assert.rejects(makeOrders().createCheckout(1, "paypal", "FREE"), { statusCode: 400 });
+    await assert.rejects(makeOrders().createCheckout(1, "paypal", "FREE"), {
+      statusCode: 400,
+    });
   });
 
   test("the applied coupon travels with the PayPal order", async () => {
     const sales = new SalesRepository(db);
     await sales.createCoupon({ code: "HALF", discount_percent: 50 });
     let args;
-    const paypal = { createOrder: async (...a) => ((args = a), { orderId: "X", approveUrl: "u" }) };
+    const paypal = {
+      createOrder: async (...a) => (
+        (args = a), { orderId: "X", approveUrl: "u" }
+      ),
+    };
     await makeOrders({ paypal }).createCheckout(7, "paypal", "half");
     assert.deepEqual(args, [7, "24.50", "HALF"]);
   });
@@ -234,7 +276,11 @@ describe("item 20: slugs and usernames", () => {
     const repo = new PromptRepository(db);
     const a = await repo.save({ title: "Same", content: "c", status: "DRAFT" });
     const b = await repo.save({ title: "Same", content: "c", status: "DRAFT" });
-    const c = await repo.save({ title: "日本語", content: "c", status: "DRAFT" });
+    const c = await repo.save({
+      title: "日本語",
+      content: "c",
+      status: "DRAFT",
+    });
     const slug = async (id) => (await db("prompts").where({ id }).first()).slug;
     assert.equal(await slug(a), "same");
     assert.equal(await slug(b), "same-2");
@@ -251,7 +297,9 @@ describe("item 20: slugs and usernames", () => {
     await repo.create(u1, "Favs", true);
     await repo.create(u1, "Favs", true);
     await repo.create(u2, "Favs", true);
-    const slugs = (await db("collections").select("slug")).map((r) => r.slug).sort();
+    const slugs = (await db("collections").select("slug"))
+      .map((r) => r.slug)
+      .sort();
     assert.deepEqual(slugs, ["favs", "favs-2", "favs-3"]);
   });
 
@@ -266,7 +314,9 @@ describe("item 20: slugs and usernames", () => {
     } finally {
       crypto.randomInt = real;
     }
-    const names = (await db("users").select("username")).map((r) => r.username).sort();
+    const names = (await db("users").select("username"))
+      .map((r) => r.username)
+      .sort();
     assert.deepEqual(names, ["sam_1234", "sam_5678"]);
   });
 });
@@ -292,7 +342,10 @@ describe("item 21: uploaded files", () => {
     const name = makeUpload();
     await repo.addImage(id, { filename: name, originalname: "a.png", size: 1 });
 
-    await makeAdmin().delete(makeReq({ params: { id: String(id) } }), makeRes());
+    await makeAdmin().delete(
+      makeReq({ params: { id: String(id) } }),
+      makeRes(),
+    );
     assert.equal(fs.existsSync(path.join(UPLOAD_DIR, name)), false);
   });
 
@@ -306,14 +359,14 @@ describe("item 21: uploaded files", () => {
 
     await makeAdmin().deleteImage(
       makeReq({ params: { id: String(p2), imageId: String(image.id) } }),
-      makeRes()
+      makeRes(),
     );
     assert.equal((await db("prompt_images")).length, 1);
     assert.ok(fs.existsSync(path.join(UPLOAD_DIR, name)));
 
     await makeAdmin().deleteImage(
       makeReq({ params: { id: String(p1), imageId: String(image.id) } }),
-      makeRes()
+      makeRes(),
     );
     assert.equal((await db("prompt_images")).length, 0);
     assert.equal(fs.existsSync(path.join(UPLOAD_DIR, name)), false);
@@ -321,7 +374,10 @@ describe("item 21: uploaded files", () => {
 
   test("a rejected prompt form removes the files multer saved", async () => {
     const name = makeUpload();
-    const req = makeReq({ body: { content: "no title" }, files: [{ filename: name }] });
+    const req = makeReq({
+      body: { content: "no title" },
+      files: [{ filename: name }],
+    });
     await makeAdmin().create(req, makeRes());
     assert.equal(req.session.flash.type, "error");
     assert.equal(fs.existsSync(path.join(UPLOAD_DIR, name)), false);
@@ -340,7 +396,10 @@ describe("item 22: input validation", () => {
 
     const cases = [
       [new CollectionController(repos.collections).create, { body: {} }],
-      [new ProfileController(repos.users, repos.interactions).update, { body: {} }],
+      [
+        new ProfileController(repos.users, repos.interactions).update,
+        { body: {} },
+      ],
       [
         new ProfileController(repos.users, repos.interactions).update,
         { body: { username: "!!!" } },
@@ -349,8 +408,14 @@ describe("item 22: input validation", () => {
         new ProfileController(repos.users, repos.interactions).update,
         { body: { username: "okname", website: "javascript:alert(1)" } },
       ],
-      [new UserPromptController(repos.userPrompts).create, { body: { content: "x" } }],
-      [new AdminController(null, repos.categories).createCategory, { body: {} }],
+      [
+        new UserPromptController(repos.userPrompts).create,
+        { body: { content: "x" } },
+      ],
+      [
+        new AdminController(null, repos.categories).createCategory,
+        { body: {} },
+      ],
     ];
     for (const [handler, init] of cases) {
       const req = makeReq(init);
@@ -369,12 +434,18 @@ describe("item 22: input validation", () => {
     const params = { id: String(id) };
 
     await assert.rejects(
-      ctl.update(makeReq({ params, body: { title: "T", content: "C" } }), makeRes({ currentUser: { id: other } })),
-      { statusCode: 404 }
+      ctl.update(
+        makeReq({ params, body: { title: "T", content: "C" } }),
+        makeRes({ currentUser: { id: other } }),
+      ),
+      { statusCode: 404 },
     );
-    await assert.rejects(ctl.delete(makeReq({ params }), makeRes({ currentUser: { id: other } })), {
-      statusCode: 404,
-    });
+    await assert.rejects(
+      ctl.delete(makeReq({ params }), makeRes({ currentUser: { id: other } })),
+      {
+        statusCode: 404,
+      },
+    );
   });
 
   test("a repeated coupon key and a missing login email are handled", async () => {
@@ -382,27 +453,40 @@ describe("item 22: input validation", () => {
     const res = makeRes();
     await new CheckoutController({}, new SalesRepository(db)).validateCoupon(
       makeReq({ query: { code: ["A", "B"] } }),
-      res
+      res,
     );
     assert.equal(res.statusCode, 404);
 
     const AuthController = require("../controllers/AuthController");
     const AuthService = require("../services/AuthService");
     const req = makeReq({ body: {} });
-    await new AuthController(new AuthService(new UserRepository(db), db)).login(req, makeRes());
+    await new AuthController(new AuthService(new UserRepository(db), db)).login(
+      req,
+      makeRes(),
+    );
     assert.equal(req.session.flash.message, "Invalid email or password.");
   });
 
   test("votes and favorites on unknown prompts are a 404", async () => {
     const LibraryController = require("../controllers/LibraryController");
     const user = await addUser(db);
-    const lib = new LibraryController(new PromptRepository(db), {}, new InteractionRepository(db));
+    const lib = new LibraryController(
+      new PromptRepository(db),
+      {},
+      new InteractionRepository(db),
+    );
     const res = makeRes({ currentUser: { id: user }, hasAccess: true });
-    await assert.rejects(lib.vote(makeReq({ params: { id: "999" }, body: { value: 1 } }), res), {
-      statusCode: 404,
-    });
-    await assert.rejects(lib.toggleFavorite(makeReq({ params: { id: "999" } }), res), {
-      statusCode: 404,
-    });
+    await assert.rejects(
+      lib.vote(makeReq({ params: { id: "999" }, body: { value: 1 } }), res),
+      {
+        statusCode: 404,
+      },
+    );
+    await assert.rejects(
+      lib.toggleFavorite(makeReq({ params: { id: "999" } }), res),
+      {
+        statusCode: 404,
+      },
+    );
   });
 });

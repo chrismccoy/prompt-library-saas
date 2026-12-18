@@ -56,7 +56,10 @@ exports.up = async (knex) => {
 
     .createTable("user_prompts", (t) => {
       t.increments("id").primary();
-      t.integer("user_id").references("id").inTable("users").onDelete("CASCADE");
+      t.integer("user_id")
+        .references("id")
+        .inTable("users")
+        .onDelete("CASCADE");
       t.integer("parent_prompt_id")
         .references("id")
         .inTable("prompts")
@@ -69,7 +72,10 @@ exports.up = async (knex) => {
 
     .createTable("collections", (t) => {
       t.increments("id").primary();
-      t.integer("user_id").references("id").inTable("users").onDelete("CASCADE");
+      t.integer("user_id")
+        .references("id")
+        .inTable("users")
+        .onDelete("CASCADE");
       t.string("name").notNullable();
       t.string("slug").notNullable();
       t.boolean("is_public").defaultTo(false).notNullable();
@@ -90,7 +96,10 @@ exports.up = async (knex) => {
     })
 
     .createTable("collection_follows", (t) => {
-      t.integer("user_id").references("id").inTable("users").onDelete("CASCADE");
+      t.integer("user_id")
+        .references("id")
+        .inTable("users")
+        .onDelete("CASCADE");
       t.integer("collection_id")
         .references("id")
         .inTable("collections")
@@ -115,7 +124,10 @@ exports.up = async (knex) => {
 
     .createTable("purchases", (t) => {
       t.increments("id").primary();
-      t.integer("user_id").references("id").inTable("users").onDelete("CASCADE");
+      t.integer("user_id")
+        .references("id")
+        .inTable("users")
+        .onDelete("CASCADE");
       t.string("provider").notNullable();
       t.string("provider_order_id").unique().notNullable();
       t.string("provider_capture_id");
@@ -135,7 +147,10 @@ exports.up = async (knex) => {
     })
 
     .createTable("prompt_favorites", (t) => {
-      t.integer("user_id").references("id").inTable("users").onDelete("CASCADE");
+      t.integer("user_id")
+        .references("id")
+        .inTable("users")
+        .onDelete("CASCADE");
       t.integer("prompt_id")
         .references("id")
         .inTable("prompts")
@@ -144,7 +159,10 @@ exports.up = async (knex) => {
       t.primary(["user_id", "prompt_id"]);
     })
     .createTable("prompt_votes", (t) => {
-      t.integer("user_id").references("id").inTable("users").onDelete("CASCADE");
+      t.integer("user_id")
+        .references("id")
+        .inTable("users")
+        .onDelete("CASCADE");
       t.integer("prompt_id")
         .references("id")
         .inTable("prompts")
@@ -156,7 +174,10 @@ exports.up = async (knex) => {
 
     .createTable("downloads", (t) => {
       t.increments("id").primary();
-      t.integer("user_id").references("id").inTable("users").onDelete("CASCADE");
+      t.integer("user_id")
+        .references("id")
+        .inTable("users")
+        .onDelete("CASCADE");
       t.integer("prompt_id")
         .references("id")
         .inTable("prompts")
@@ -168,12 +189,18 @@ exports.up = async (knex) => {
       t.increments("id").primary();
       t.string("query").notNullable();
       t.integer("results_count").defaultTo(0).notNullable();
-      t.integer("user_id").references("id").inTable("users").onDelete("SET NULL");
+      t.integer("user_id")
+        .references("id")
+        .inTable("users")
+        .onDelete("SET NULL");
       t.timestamp("created_at").defaultTo(knex.fn.now());
     })
 
     .createTable("password_resets", (t) => {
-      t.integer("user_id").references("id").inTable("users").onDelete("CASCADE");
+      t.integer("user_id")
+        .references("id")
+        .inTable("users")
+        .onDelete("CASCADE");
       t.string("token").notNullable();
       t.timestamp("expires_at").notNullable();
       t.primary(["user_id", "token"]);
@@ -199,7 +226,10 @@ exports.up = async (knex) => {
 
     .createTable("entitlements", (t) => {
       t.increments("id").primary();
-      t.integer("user_id").references("id").inTable("users").onDelete("CASCADE");
+      t.integer("user_id")
+        .references("id")
+        .inTable("users")
+        .onDelete("CASCADE");
       t.string("key").notNullable();
       t.boolean("active").defaultTo(true).notNullable();
       t.timestamp("created_at").defaultTo(knex.fn.now());
@@ -219,7 +249,7 @@ exports.up = async (knex) => {
     { name: "GPT-4o", slug: "gpt-4o", color_hex: "#10a37f" },
     { name: "Claude 3.5", slug: "claude-3-5", color_hex: "#d97757" },
     { name: "Midjourney", slug: "midjourney", color_hex: "#5865f2" },
-    { name: "General", slug: "general", color_hex: "#6b7280" }
+    { name: "General", slug: "general", color_hex: "#6b7280" },
   ]);
 };
 

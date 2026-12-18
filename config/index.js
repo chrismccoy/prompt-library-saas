@@ -49,7 +49,7 @@ const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
   console.error(
     "❌ CONFIGURATION_ERROR: Environment validation failed:",
-    JSON.stringify(z.treeifyError(parsed.error), null, 2)
+    JSON.stringify(z.treeifyError(parsed.error), null, 2),
   );
   process.exit(1);
 }
@@ -66,7 +66,7 @@ const parseAdminAllowedIps = (trustProxy) => {
       "Invalid configuration: ADMIN_ALLOWED_IPS needs TRUST_PROXY set as well, or every request looks" +
         " like it came from the proxy. Use TRUST_PROXY=1 behind one reverse" +
         " proxy, and make sure that proxy overwrites X-Forwarded-For rather" +
-        " than passing the client's own value through."
+        " than passing the client's own value through.",
     );
   }
   return Object.freeze(list);

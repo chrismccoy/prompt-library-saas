@@ -9,8 +9,6 @@ const NewsletterRepository = require("./NewsletterRepository");
 const EngineRepository = require("./EngineRepository");
 const { uniqueSlug } = require("../utils/helpers");
 
-
-
 const CategoryRepository = class {
   constructor(db) {
     this.db = db;
@@ -21,7 +19,9 @@ const CategoryRepository = class {
   }
 
   async create(name) {
-    const slug = await uniqueSlug(this.db, "categories", name, { fallback: "category" });
+    const slug = await uniqueSlug(this.db, "categories", name, {
+      fallback: "category",
+    });
     await this.db("categories").insert({ name, slug });
   }
 

@@ -8,8 +8,11 @@ const profileSchema = z.object({
     .pipe(
       z
         .string()
-        .min(3, { error: "Username must have at least 3 letters, digits or underscores." })
-        .max(30, { error: "Username must be at most 30 characters." })
+        .min(3, {
+          error:
+            "Username must have at least 3 letters, digits or underscores.",
+        })
+        .max(30, { error: "Username must be at most 30 characters." }),
     ),
   bio: z
     .string()
@@ -70,10 +73,18 @@ class ProfileController {
 
     const parsed = profileSchema.safeParse(req.body);
     if (!parsed.success) {
-      req.session.flash = { type: "error", message: parsed.error.issues[0].message };
+      req.session.flash = {
+        type: "error",
+        message: parsed.error.issues[0].message,
+      };
       return res.redirect("/dashboard/settings");
     }
-    const { username: cleanUsername, bio, website, profile_public } = parsed.data;
+    const {
+      username: cleanUsername,
+      bio,
+      website,
+      profile_public,
+    } = parsed.data;
 
     const existing = await this.users.findByUsername(cleanUsername);
 

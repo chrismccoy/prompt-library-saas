@@ -1,7 +1,6 @@
 const cookieParser = require("cookie-parser");
 const cookieSession = require("cookie-session");
 
-
 module.exports = (config) => {
   return [
     cookieParser(config.SESSION_SECRET),

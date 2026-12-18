@@ -29,7 +29,10 @@ class PurchaseRepository {
       .sum("amount_cents as total")
       .count("* as count")
       .first();
-    return { totalCents: Number(row.total) || 0, count: Number(row.count) || 0 };
+    return {
+      totalCents: Number(row.total) || 0,
+      count: Number(row.count) || 0,
+    };
   }
 }
 

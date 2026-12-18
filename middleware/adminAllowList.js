@@ -31,7 +31,8 @@ const guardPaths = (urls, guard) => {
       return next();
     }
     let normalized = path.posix.normalize(decoded);
-    while (normalized.length > 1 && normalized.endsWith("/")) normalized = normalized.slice(0, -1);
+    while (normalized.length > 1 && normalized.endsWith("/"))
+      normalized = normalized.slice(0, -1);
     if (targets.has(normalized.toLowerCase())) return guard(req, res, next);
     return next();
   };

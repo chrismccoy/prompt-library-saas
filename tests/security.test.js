@@ -37,11 +37,15 @@ describe("item 1: collection IDOR", () => {
     await repo.addItem(collectionId, promptId);
 
     const controller = new CollectionController(repo);
-    const req = makeReq({ params: { id: String(collectionId), promptId: String(promptId) } });
+    const req = makeReq({
+      params: { id: String(collectionId), promptId: String(promptId) },
+    });
     const res = makeRes({ currentUser: { id: attacker } });
 
     await assert.rejects(controller.removeItem(req, res), { statusCode: 403 });
-    const remaining = await db("collection_items").where({ collection_id: collectionId });
+    const remaining = await db("collection_items").where({
+      collection_id: collectionId,
+    });
     assert.equal(remaining.length, 1);
   });
 
@@ -61,7 +65,9 @@ describe("item 1: collection IDOR", () => {
     await controller.removeItem(req, res);
 
     assert.equal(res.redirectedTo, "/dashboard/collections");
-    const remaining = await db("collection_items").where({ collection_id: collectionId });
+    const remaining = await db("collection_items").where({
+      collection_id: collectionId,
+    });
     assert.equal(remaining.length, 0);
   });
 });
@@ -74,11 +80,17 @@ describe("item 2: uploads", () => {
       require("fs").unlinkSync(req.file.path);
       res.json({ filename: req.file.filename });
     });
-    app.use((err, req, res, next) => res.status(err.statusCode || 500).json({ e: err.message }));
+    app.use((err, req, res, next) =>
+      res.status(err.statusCode || 500).json({ e: err.message }),
+    );
     const srv = await serve(app);
     try {
       const form = new FormData();
-      form.append("file", new Blob(["<script>alert(1)</script>"], { type: "image/png" }), "x.html");
+      form.append(
+        "file",
+        new Blob(["<script>alert(1)</script>"], { type: "image/png" }),
+        "x.html",
+      );
       const r = await fetch(`${srv.url}/up`, { method: "POST", body: form });
       const body = await r.json();
       assert.equal(r.status, 200);
@@ -112,7 +124,9 @@ describe("item 2: uploads", () => {
 describe("item 3: reset links are encoded", () => {
   test("MailService builds a percent-encoded reset URL", () => {
     const mail = require("../services/MailService");
-    const url = new URL(mail.buildResetUrl("a+b&role=admin@example.test", "tok"));
+    const url = new URL(
+      mail.buildResetUrl("a+b&role=admin@example.test", "tok"),
+    );
     assert.equal(url.searchParams.get("email"), "a+b&role=admin@example.test");
     assert.equal(url.searchParams.get("role"), null);
   });
@@ -126,7 +140,11 @@ describe("item 3: reset links are encoded", () => {
       },
     });
     const req = makeReq({
-      body: { email: "x@example.test&admin=1", token: "t#frag", password: "longenough" },
+      body: {
+        email: "x@example.test&admin=1",
+        token: "t#frag",
+        password: "longenough",
+      },
     });
     const res = makeRes();
     await controller.resetPassword(req, res);
@@ -148,7 +166,7 @@ describe("item 4: rate limiting and account enumeration", () => {
           calls++;
           res.redirect("/library");
         },
-      })
+      }),
     );
     const app = express();
     app.use((req, res, next) => {
@@ -160,7 +178,10 @@ describe("item 4: rate limiting and account enumeration", () => {
     try {
       let last;
       for (let i = 0; i < 11; i++) {
-        last = await fetch(`${srv.url}/login`, { method: "POST", redirect: "manual" });
+        last = await fetch(`${srv.url}/login`, {
+          method: "POST",
+          redirect: "manual",
+        });
       }
       assert.equal(calls, 10);
       assert.equal(last.status, 302);
@@ -178,7 +199,11 @@ describe("item 4: rate limiting and account enumeration", () => {
       },
     });
     const flashes = [];
-    for (const email of ["known@example.test", "unknown@example.test", undefined]) {
+    for (const email of [
+      "known@example.test",
+      "unknown@example.test",
+      undefined,
+    ]) {
       const req = makeReq({ body: { email } });
       const res = makeRes();
       await controller.sendResetLink(req, res);
@@ -201,7 +226,9 @@ describe("item 5: PayPal order IDs", () => {
       throw new Error("network disabled in tests");
     };
     try {
-      await assert.rejects(svc.captureOrder("../../v1/identity"), { statusCode: 400 });
+      await assert.rejects(svc.captureOrder("../../v1/identity"), {
+        statusCode: 400,
+      });
       await assert.rejects(svc.captureOrder(["A"]), { statusCode: 400 });
     } finally {
       globalThis.fetch = realFetch;
@@ -217,7 +244,7 @@ describe("item 6: drafts are not public", () => {
       { listAll: async () => [] },
       new InteractionRepository(db),
       {},
-      { listAll: async () => [] }
+      { listAll: async () => [] },
     );
 
   test("a draft's page is a 404 for visitors and visible to admins", async () => {
@@ -226,14 +253,20 @@ describe("item 6: drafts are not public", () => {
 
     await assert.rejects(
       controller.show(makeReq({ params: { slug: "secret-draft" } }), makeRes()),
-      { statusCode: 404 }
+      { statusCode: 404 },
     );
     await assert.rejects(
-      controller.download(makeReq({ params: { slug: "secret-draft" } }), makeRes({ hasAccess: true })),
-      { statusCode: 404 }
+      controller.download(
+        makeReq({ params: { slug: "secret-draft" } }),
+        makeRes({ hasAccess: true }),
+      ),
+      { statusCode: 404 },
     );
 
-    const res = makeRes({ currentUser: { id: 1, role: "ADMIN" }, hasAccess: true });
+    const res = makeRes({
+      currentUser: { id: 1, role: "ADMIN" },
+      hasAccess: true,
+    });
     await controller.show(makeReq({ params: { slug: "secret-draft" } }), res);
     assert.equal(res.rendered.view, "pages/prompt");
   });
@@ -272,8 +305,11 @@ describe("item 7: private collections", () => {
 
     for (const id of [String(privateId), "99999"]) {
       await assert.rejects(
-        controller.toggleFollow(makeReq({ params: { id } }), makeRes({ currentUser: { id: fan } })),
-        { statusCode: 404 }
+        controller.toggleFollow(
+          makeReq({ params: { id } }),
+          makeRes({ currentUser: { id: fan } }),
+        ),
+        { statusCode: 404 },
       );
     }
     assert.equal((await db("collection_follows")).length, 0);
@@ -296,7 +332,10 @@ describe("item 8: low-severity exposure", () => {
     const res = makeRes();
     require("../middleware/viewGlobals")(config)(makeReq(), res, () => {});
     assert.deepEqual(Object.keys(res.locals.config), ["APP_URL"]);
-    assert.equal(JSON.stringify(res.locals).includes(config.SESSION_SECRET), false);
+    assert.equal(
+      JSON.stringify(res.locals).includes(config.SESSION_SECRET),
+      false,
+    );
   });
 
   test("/health does not reveal the environment", async () => {
@@ -315,6 +354,9 @@ describe("item 8: low-severity exposure", () => {
     await repo.logSearch("rare query", 5);
     for (let i = 0; i < 3; i++) await repo.logSearch("popular", 5);
     const trending = await repo.getTrendingSearches(10);
-    assert.deepEqual(trending.map((t) => t.query), ["popular"]);
+    assert.deepEqual(
+      trending.map((t) => t.query),
+      ["popular"],
+    );
   });
 });

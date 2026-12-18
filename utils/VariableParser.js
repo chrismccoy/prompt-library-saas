@@ -11,7 +11,9 @@ class VariableParser {
     if (!content) return [];
 
     const byLabel = new Map();
-    for (const match of String(content).matchAll(new RegExp(PLACEHOLDER_PATTERN.source, "g"))) {
+    for (const match of String(content).matchAll(
+      new RegExp(PLACEHOLDER_PATTERN.source, "g"),
+    )) {
       const parts = (match[1] ?? match[2]).split(":");
       const label = parts[0].trim();
       if (!label || byLabel.has(label)) {
@@ -22,7 +24,12 @@ class VariableParser {
 
       let options = {};
       if (type === "select") {
-        options = { list: optionsRaw.split(",").map((o) => o.trim()).filter(Boolean) };
+        options = {
+          list: optionsRaw
+            .split(",")
+            .map((o) => o.trim())
+            .filter(Boolean),
+        };
       } else if (type === "number") {
         const range = RANGE_PATTERN.exec(optionsRaw);
         options = range

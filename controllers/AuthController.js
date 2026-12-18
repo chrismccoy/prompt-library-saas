@@ -58,7 +58,7 @@ class AuthController {
     try {
       const user = await this.authService.login(
         req.body.email,
-        req.body.password
+        req.body.password,
       );
 
       req.session.userId = user.id;

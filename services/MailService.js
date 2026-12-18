@@ -17,10 +17,13 @@ class MailService {
         })
       : nodemailer.createTransport({ jsonTransport: true });
 
-    this.fromAddress = config.FROM_EMAIL || `noreply@${new URL(config.APP_URL).hostname}`;
+    this.fromAddress =
+      config.FROM_EMAIL || `noreply@${new URL(config.APP_URL).hostname}`;
 
     if (!this.enabled) {
-      logger.warn("MAIL_TRANSPORT_DISABLED: SMTP_HOST is not set; emails are not delivered");
+      logger.warn(
+        "MAIL_TRANSPORT_DISABLED: SMTP_HOST is not set; emails are not delivered",
+      );
     }
   }
 
@@ -34,7 +37,10 @@ class MailService {
         html,
       });
 
-      logger.info({ to, subject, delivered: this.enabled }, "MAIL_DISPATCH_SUCCESS");
+      logger.info(
+        { to, subject, delivered: this.enabled },
+        "MAIL_DISPATCH_SUCCESS",
+      );
     } catch (err) {
       logger.error(err, "MAIL_DISPATCH_FAILURE");
       throw err;

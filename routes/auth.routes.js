@@ -22,7 +22,11 @@ module.exports = (c) => {
   const router = express.Router();
   const fifteenMinutes = 15 * 60 * 1000;
 
-  const loginLimiter = makeLimiter({ limit: 10, windowMs: fifteenMinutes, redirectTo: "/login" });
+  const loginLimiter = makeLimiter({
+    limit: 10,
+    windowMs: fifteenMinutes,
+    redirectTo: "/login",
+  });
   const registerLimiter = makeLimiter({
     limit: 5,
     windowMs: 4 * fifteenMinutes,
@@ -39,7 +43,10 @@ module.exports = (c) => {
     redirectTo: "/forgot-password",
   });
 
-  router.use(["/login", "/register", "/logout", "/forgot-password", "/reset-password"], noIndex);
+  router.use(
+    ["/login", "/register", "/logout", "/forgot-password", "/reset-password"],
+    noIndex,
+  );
 
   router.get("/login", c.renderLogin);
   router.post("/login", loginLimiter, c.login);

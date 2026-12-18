@@ -8,7 +8,11 @@ const UPLOAD_MESSAGES = Object.freeze({
 });
 
 const wantsJson = (req) => {
-  return Boolean(req.xhr || req.is("application/json") || req.accepts(["html", "json"]) === "json");
+  return Boolean(
+    req.xhr ||
+      req.is("application/json") ||
+      req.accepts(["html", "json"]) === "json",
+  );
 };
 
 module.exports = (err, req, res, next) => {

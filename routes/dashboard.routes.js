@@ -6,7 +6,7 @@ module.exports = (
   controller,
   userPromptController,
   collectionController,
-  profileController
+  profileController,
 ) => {
   const router = express.Router();
 
@@ -16,7 +16,7 @@ module.exports = (
   router.get("/", controller.index);
 
   router.get("/settings", (req, res) =>
-    res.render("pages/dashboard/settings", { title: "Settings" })
+    res.render("pages/dashboard/settings", { title: "Settings" }),
   );
   router.post("/settings/profile", profileController.update);
 
@@ -33,7 +33,7 @@ module.exports = (
   router.post("/collections/add-item", collectionController.addItem);
   router.post(
     "/collections/:id/remove/:promptId",
-    collectionController.removeItem
+    collectionController.removeItem,
   );
   router.post("/collections/:id/delete", collectionController.delete);
 

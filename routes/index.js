@@ -6,14 +6,14 @@ module.exports = (app, controllers) => {
 
   const libraryRoutes = require("./library.routes")(
     controllers.library,
-    controllers.collections
+    controllers.collections,
   );
 
   const dashboardRoutes = require("./dashboard.routes")(
     controllers.dashboard,
     controllers.userPrompts,
     controllers.collections,
-    controllers.profile
+    controllers.profile,
   );
 
   app.get("/", controllers.public.renderHome);

@@ -1,6 +1,5 @@
 const { toSqlTimestamp } = require("../utils/helpers");
 
-
 class UserPromptRepository {
   constructor(db) {
     this.db = db;

@@ -4,7 +4,6 @@ const OrderService = require("./OrderService");
 const AuthService = require("./AuthService");
 const ExporterService = require("./ExporterService");
 
-
 module.exports = (repos, db, config) => {
   const paypal = new PayPalService();
   const stripe = new StripeService();
@@ -19,7 +18,7 @@ module.exports = (repos, db, config) => {
     repos.purchases,
     repos.users,
     repos.sales,
-    config
+    config,
   );
 
   return {

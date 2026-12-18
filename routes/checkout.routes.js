@@ -13,7 +13,7 @@ module.exports = (c) => {
   router.get("/return", c.handleReturn);
 
   router.get("/success", (req, res) =>
-    res.render("pages/checkout-success", { title: "Success" })
+    res.render("pages/checkout-success", { title: "Success" }),
   );
 
   router.get("/cancel", c.handleCancel);

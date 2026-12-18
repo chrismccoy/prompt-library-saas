@@ -2,7 +2,6 @@ const { toSqlTimestamp } = require("../utils/helpers");
 
 const COUPON_CODE_PATTERN = /^[A-Z0-9_-]{3,32}$/;
 
-
 const normalizeCode = (code) => {
   return typeof code === "string" ? code.trim().toUpperCase() : null;
 };
@@ -13,7 +12,9 @@ class SalesRepository {
   }
 
   async listCoupons() {
-    return this.db("coupons").orderBy("created_at", "desc").orderBy("id", "desc");
+    return this.db("coupons")
+      .orderBy("created_at", "desc")
+      .orderBy("id", "desc");
   }
 
   async createCoupon({ code, discount_percent, expires_at }) {

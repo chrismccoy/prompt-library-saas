@@ -80,7 +80,9 @@ class CollectionRepository {
   }
 
   async create(userId, name, isPublic = false) {
-    const slug = await uniqueSlug(this.db, "collections", name, { fallback: "collection" });
+    const slug = await uniqueSlug(this.db, "collections", name, {
+      fallback: "collection",
+    });
     const [id] = await this.db("collections")
       .insert({
         user_id: userId,
@@ -149,7 +151,9 @@ class CollectionRepository {
       })
       .whereIn(
         "collection_id",
-        this.db("collections").select("id").where({ id: collectionId, user_id: userId })
+        this.db("collections")
+          .select("id")
+          .where({ id: collectionId, user_id: userId }),
       )
       .del();
   }

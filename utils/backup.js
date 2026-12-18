@@ -26,7 +26,9 @@ module.exports = async ({ db, dir = config.BACKUP_PATH, keep = 10 } = {}) => {
     await fs.unlink(path.join(dir, name));
   }
   if (stale.length > 0) {
-    logger.info(`🗑️ Retention policy enforced: ${stale.length} old backup(s) pruned`);
+    logger.info(
+      `🗑️ Retention policy enforced: ${stale.length} old backup(s) pruned`,
+    );
   }
 
   return backupFile;

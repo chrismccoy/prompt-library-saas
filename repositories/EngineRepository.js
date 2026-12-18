@@ -4,17 +4,15 @@ class EngineRepository {
   }
 
   async listAll() {
-    return this.db("engines")
-      .orderBy("name", "asc");
+    return this.db("engines").orderBy("name", "asc");
   }
 
   async create(name, slug, color) {
-    return this.db("engines")
-      .insert({
-        name: name,
-        slug: slug,
-        color_hex: color,
-      });
+    return this.db("engines").insert({
+      name: name,
+      slug: slug,
+      color_hex: color,
+    });
   }
 
   async delete(id) {

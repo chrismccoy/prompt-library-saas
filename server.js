@@ -50,14 +50,14 @@ app.use(
     contentSecurityPolicy: false,
   }),
 );
-app.use("/admin", adminAllowList(config.ADMIN_ALLOWED_IPS, { refuse: refuseAdmin }));
 app.use(
-  "/public/uploads",
-  (req, res, next) => {
-    res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
-    next();
-  },
+  "/admin",
+  adminAllowList(config.ADMIN_ALLOWED_IPS, { refuse: refuseAdmin }),
 );
+app.use("/public/uploads", (req, res, next) => {
+  res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+  next();
+});
 app.use("/public", express.static(path.join(__dirname, "public")));
 
 app.post(

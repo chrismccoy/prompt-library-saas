@@ -11,7 +11,15 @@ const parseCustomId = (customId) => {
 };
 
 class OrderService {
-  constructor(db, paypalService, stripeService, purchaseRepo, userRepo, salesRepo, config) {
+  constructor(
+    db,
+    paypalService,
+    stripeService,
+    purchaseRepo,
+    userRepo,
+    salesRepo,
+    config,
+  ) {
     this.db = db;
     this.paypal = paypalService;
     this.stripe = stripeService;
@@ -25,22 +33,34 @@ class OrderService {
     let finalCents = this.config.product.priceCents;
     let appliedCode = null;
 
-    const coupon = couponCode ? await this.sales.findValidCoupon(couponCode) : null;
+    const coupon = couponCode
+      ? await this.sales.findValidCoupon(couponCode)
+      : null;
     if (coupon) {
       const multiplier = (100 - coupon.discount_percent) / 100;
       finalCents = Math.round(finalCents * multiplier);
       appliedCode = coupon.code;
-      logger.info({ userId, couponCode: appliedCode, finalCents }, "Discount applied to checkout session");
+      logger.info(
+        { userId, couponCode: appliedCode, finalCents },
+        "Discount applied to checkout session",
+      );
     }
 
     if (finalCents < MIN_CHARGE_CENTS) {
-      throw new AppError("This coupon cannot be used for online checkout.", 400);
+      throw new AppError(
+        "This coupon cannot be used for online checkout.",
+        400,
+      );
     }
 
     const finalDecimal = (finalCents / 100).toFixed(2);
 
     if (provider === "stripe") {
-      return this.stripe.createCheckoutSession(userId, finalDecimal, appliedCode);
+      return this.stripe.createCheckoutSession(
+        userId,
+        finalDecimal,
+        appliedCode,
+      );
     }
 
     return this.paypal.createOrder(userId, finalDecimal, appliedCode);
@@ -65,7 +85,10 @@ class OrderService {
     const capture = unit?.payments?.captures?.[0];
     if (!unit || !capture || !capture.amount) {
       logger.error(captureData, "PAYPAL_CAPTURE_UNEXPECTED_SHAPE");
-      throw new AppError("Payment provider returned an unexpected response.", 502);
+      throw new AppError(
+        "Payment provider returned an unexpected response.",
+        502,
+      );
     }
 
     const { userId: ownerId, couponCode } = parseCustomId(unit.custom_id);
@@ -100,7 +123,10 @@ class OrderService {
     const session = event.data.object;
 
     if (session.payment_status !== "paid") {
-      logger.info({ sessionId: session.id }, "Stripe session completed but not paid yet");
+      logger.info(
+        { sessionId: session.id },
+        "Stripe session completed but not paid yet",
+      );
       return { success: true, pending: true };
     }
 
@@ -126,7 +152,15 @@ class OrderService {
     });
   }
 
-  async _fulfillOrder({ userId, provider, orderId, captureId, amountCents, currency, couponCode }) {
+  async _fulfillOrder({
+    userId,
+    provider,
+    orderId,
+    captureId,
+    amountCents,
+    currency,
+    couponCode,
+  }) {
     const user = await this.users.findById(userId);
 
     if (!user) {
@@ -146,7 +180,7 @@ class OrderService {
             status: "COMPLETED",
             coupon_code: couponCode || null,
           },
-          trx
+          trx,
         );
 
         await this.users.grantEntitlement(userId, "ALL_LIBRARY", trx);
@@ -165,7 +199,10 @@ class OrderService {
       logger.warn({ err, userId, orderId }, "RECEIPT_EMAIL_FAILED");
     }
 
-    logger.info({ userId, provider, orderId }, "COMMERCE_SUCCESS: Fulfillment complete");
+    logger.info(
+      { userId, provider, orderId },
+      "COMMERCE_SUCCESS: Fulfillment complete",
+    );
     return { success: true };
   }
 }

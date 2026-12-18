@@ -22,7 +22,7 @@ const serve = (app) =>
       resolve({
         url: `http://127.0.0.1:${server.address().port}`,
         close: () => new Promise((r) => server.close(r)),
-      })
+      }),
     );
   });
 
@@ -69,21 +69,29 @@ const serveChild = (env) =>
 
 const sessionCookie = (userId) => {
   const value = Buffer.from(JSON.stringify({ userId })).toString("base64");
-  const sig = new Keygrip([process.env.SESSION_SECRET]).sign(`session=${value}`);
+  const sig = new Keygrip([process.env.SESSION_SECRET]).sign(
+    `session=${value}`,
+  );
   return `session=${value}; session.sig=${sig}`;
 };
 
 describe("item 35: admin IP allow list", () => {
   let srv;
   before(async () => {
-    srv = await serveChild({ ADMIN_ALLOWED_IPS: "203.0.113.7, 10.0.0.0/8", TRUST_PROXY: "1" });
+    srv = await serveChild({
+      ADMIN_ALLOWED_IPS: "203.0.113.7, 10.0.0.0/8",
+      TRUST_PROXY: "1",
+    });
   });
   after(async () => {
     await srv.close();
   });
 
   const get = (url, ip, headers = {}) =>
-    fetch(`${srv.url}${url}`, { headers: { "x-forwarded-for": ip, ...headers }, redirect: "manual" });
+    fetch(`${srv.url}${url}`, {
+      headers: { "x-forwarded-for": ip, ...headers },
+      redirect: "manual",
+    });
 
   test("/admin from an address that is not listed is a 403 forbidden page", async () => {
     for (const url of ["/admin", "/admin/users", "/ADMIN/prompts/new"]) {
@@ -105,7 +113,9 @@ describe("item 35: admin IP allow list", () => {
   });
 
   test("a JSON request gets a JSON refusal", async () => {
-    const r = await get("/admin", "198.51.100.9", { accept: "application/json" });
+    const r = await get("/admin", "198.51.100.9", {
+      accept: "application/json",
+    });
     assert.equal(r.status, 403);
     assert.deepEqual(await r.json(), { error: "Forbidden" });
   });
@@ -114,7 +124,10 @@ describe("item 35: admin IP allow list", () => {
     for (const ip of ["203.0.113.7", "10.1.2.3"]) {
       const r = await get("/admin", ip);
       assert.equal(r.status, 403);
-      assert.equal(await r.text(), "Forbidden: Administrative access required.");
+      assert.equal(
+        await r.text(),
+        "Forbidden: Administrative access required.",
+      );
       assert.equal(r.headers.get("cache-control"), "no-store");
       assert.equal(r.headers.get("x-robots-tag"), "noindex");
     }
@@ -133,28 +146,43 @@ describe("item 35: admin IP allow list", () => {
 
 describe("item 36: allow list configuration", () => {
   test("a bad entry stops startup and names the variable", () => {
-    const r = runNode('require("./config")', { ADMIN_ALLOWED_IPS: "10.0.0.1, nope", TRUST_PROXY: "1" });
+    const r = runNode('require("./config")', {
+      ADMIN_ALLOWED_IPS: "10.0.0.1, nope",
+      TRUST_PROXY: "1",
+    });
     assert.notEqual(r.status, 0);
-    assert.match(r.stderr, /Invalid configuration: ADMIN_ALLOWED_IPS: "nope" is not an address/);
+    assert.match(
+      r.stderr,
+      /Invalid configuration: ADMIN_ALLOWED_IPS: "nope" is not an address/,
+    );
     assert.match(r.stderr, /CONFIGURATION_ERROR/);
     assert.doesNotMatch(r.stderr, /\n\s+at /);
   });
 
   test("a list without TRUST_PROXY stops startup", () => {
     for (const trust of ["", "0", "false"]) {
-      const r = runNode('require("./config")', { ADMIN_ALLOWED_IPS: "10.0.0.1", TRUST_PROXY: trust });
+      const r = runNode('require("./config")', {
+        ADMIN_ALLOWED_IPS: "10.0.0.1",
+        TRUST_PROXY: trust,
+      });
       assert.notEqual(r.status, 0, trust);
-      assert.match(r.stderr, /Invalid configuration: ADMIN_ALLOWED_IPS needs TRUST_PROXY set as well/);
+      assert.match(
+        r.stderr,
+        /Invalid configuration: ADMIN_ALLOWED_IPS needs TRUST_PROXY set as well/,
+      );
       assert.match(r.stderr, /CONFIGURATION_ERROR/);
       assert.doesNotMatch(r.stderr, /\n\s+at /);
     }
   });
 
   test("a valid list is parsed and an empty one means no restriction", () => {
-    const r = runNode('console.log(JSON.stringify(require("./config").ADMIN_ALLOWED_IPS))', {
-      ADMIN_ALLOWED_IPS: " 203.0.113.7 , 10.9.8.7/8,::ffff:192.0.2.1 ",
-      TRUST_PROXY: "1",
-    });
+    const r = runNode(
+      'console.log(JSON.stringify(require("./config").ADMIN_ALLOWED_IPS))',
+      {
+        ADMIN_ALLOWED_IPS: " 203.0.113.7 , 10.9.8.7/8,::ffff:192.0.2.1 ",
+        TRUST_PROXY: "1",
+      },
+    );
     assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(JSON.parse(r.stdout.trim().split("\n").pop()), [
       "203.0.113.7",
@@ -162,10 +190,13 @@ describe("item 36: allow list configuration", () => {
       "192.0.2.1",
     ]);
 
-    const empty = runNode('console.log(JSON.stringify(require("./config").ADMIN_ALLOWED_IPS))', {
-      ADMIN_ALLOWED_IPS: "",
-      TRUST_PROXY: "",
-    });
+    const empty = runNode(
+      'console.log(JSON.stringify(require("./config").ADMIN_ALLOWED_IPS))',
+      {
+        ADMIN_ALLOWED_IPS: "",
+        TRUST_PROXY: "",
+      },
+    );
     assert.equal(empty.status, 0, empty.stderr);
     assert.equal(empty.stdout.trim().split("\n").pop(), "[]");
   });
@@ -191,7 +222,8 @@ describe("item 37: noindex", () => {
     await db.destroy();
   });
 
-  const get = (url, headers = {}) => fetch(`${srv.url}${url}`, { headers, redirect: "manual" });
+  const get = (url, headers = {}) =>
+    fetch(`${srv.url}${url}`, { headers, redirect: "manual" });
 
   test("the empty allow list lets the admin in, with no-store and noindex", async () => {
     const r = await get("/admin", { cookie: adminCookie });
@@ -223,7 +255,11 @@ describe("item 37: noindex", () => {
   });
 
   test("redirects and posts on those routes carry the header too", async () => {
-    for (const url of ["/dashboard", "/checkout/success", "/library/favorites"]) {
+    for (const url of [
+      "/dashboard",
+      "/checkout/success",
+      "/library/favorites",
+    ]) {
       const r = await get(url);
       assert.equal(r.status, 302, url);
       assert.equal(r.headers.get("x-robots-tag"), "noindex", url);
@@ -244,7 +280,13 @@ describe("item 37: noindex", () => {
   });
 
   test("public pages stay indexable", async () => {
-    for (const url of ["/", "/pricing", "/library", `/library/${slug}`, "/leaderboard"]) {
+    for (const url of [
+      "/",
+      "/pricing",
+      "/library",
+      `/library/${slug}`,
+      "/leaderboard",
+    ]) {
       const r = await get(url);
       assert.equal(r.status, 200, url);
       assert.equal(r.headers.get("x-robots-tag"), null, url);

@@ -9,7 +9,6 @@ const ProfileController = require("./ProfileController");
 const NewsletterController = require("./NewsletterController");
 const CollectionController = require("./CollectionController");
 
-
 module.exports = (services, repos, db, config) => {
   return {
     auth: new AuthController(services.auth),

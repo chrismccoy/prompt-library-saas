@@ -43,7 +43,7 @@ class InteractionRepository {
         "p.summary",
         "p.is_free",
         "c.name as category_name",
-        "c.slug as category_slug"
+        "c.slug as category_slug",
       )
       .orderBy("pf.created_at", "desc");
   }
@@ -70,9 +70,12 @@ class InteractionRepository {
         after = safeValue;
       }
 
-      const delta = ((after === 1 ? 1 : 0) - (before === 1 ? 1 : 0)) * UPVOTE_REPUTATION;
+      const delta =
+        ((after === 1 ? 1 : 0) - (before === 1 ? 1 : 0)) * UPVOTE_REPUTATION;
       if (delta !== 0) {
-        await trx("users").where({ id: userId }).increment("reputation_score", delta);
+        await trx("users")
+          .where({ id: userId })
+          .increment("reputation_score", delta);
       }
 
       return after;

@@ -20,14 +20,14 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  if (config.upload.allowedTypes.includes(file.mimetype) && EXTENSIONS[file.mimetype]) {
+  if (
+    config.upload.allowedTypes.includes(file.mimetype) &&
+    EXTENSIONS[file.mimetype]
+  ) {
     cb(null, true);
   } else {
     cb(
-      new AppError(
-        "Invalid file type. Only JPEG and PNG are allowed.",
-        400,
-      ),
+      new AppError("Invalid file type. Only JPEG and PNG are allowed.", 400),
       false,
     );
   }

@@ -2,7 +2,6 @@ const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const { toSqlTimestamp } = require("../utils/helpers");
 
-
 const LIST_COLUMNS = Object.freeze([
   "u.id",
   "u.email",
@@ -54,7 +53,8 @@ class UserRepository {
 
   async create({ email, password, role = "USER" }) {
     const hash = await bcrypt.hash(password, 12);
-    const baseUsername = email.split("@")[0].replace(/[^a-z0-9]/gi, "") || "user";
+    const baseUsername =
+      email.split("@")[0].replace(/[^a-z0-9]/gi, "") || "user";
 
     for (let attempt = 1; ; attempt++) {
       const suffix = crypto.randomInt(1000, 10000);

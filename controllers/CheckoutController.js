@@ -26,7 +26,11 @@ class CheckoutController {
     const userId = res.locals.currentUser.id;
 
     try {
-      const checkout = await this.orderService.createCheckout(userId, provider, couponCode);
+      const checkout = await this.orderService.createCheckout(
+        userId,
+        provider,
+        couponCode,
+      );
 
       res.redirect(checkout.approveUrl);
     } catch (error) {
@@ -61,7 +65,9 @@ class CheckoutController {
 
       req.session.flash = {
         type: "error",
-        message: error.isOperational ? error.message : "Payment verification failed.",
+        message: error.isOperational
+          ? error.message
+          : "Payment verification failed.",
       };
 
       res.redirect("/library");

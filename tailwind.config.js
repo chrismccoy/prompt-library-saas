@@ -1,17 +1,9 @@
 module.exports = {
-  content: [
-    "./views/**/*.ejs",
-    "./public/**/*.js"
-  ],
+  content: ["./views/**/*.ejs", "./public/**/*.js"],
 
   theme: {
-    extend: {
-    },
+    extend: {},
   },
 
-  plugins: [
-    require("@tailwindcss/typography"),
-
-    require("@tailwindcss/forms"),
-  ],
+  plugins: [require("@tailwindcss/typography"), require("@tailwindcss/forms")],
 };

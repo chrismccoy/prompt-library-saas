@@ -1,6 +1,5 @@
 const { uniqueSlug, toSqlTimestamp } = require("../utils/helpers");
 
-
 const toFtsQuery = (text) => {
   if (typeof text !== "string") {
     return null;
@@ -82,7 +81,7 @@ class PromptRepository {
         "c.slug as category_slug",
         "e.name as engine_name",
         "e.slug as engine_slug",
-        "e.color_hex as engine_color"
+        "e.color_hex as engine_color",
       );
 
     pageQuery = ftsQuery
@@ -120,7 +119,7 @@ class PromptRepository {
         "c.slug as category_slug",
         "e.name as engine_name",
         "e.slug as engine_slug",
-        "e.color_hex as engine_color"
+        "e.color_hex as engine_color",
       )
       .where("p.slug", slug)
       .first();
@@ -173,9 +172,14 @@ class PromptRepository {
           throw new Error(`Prompt ${id} does not exist.`);
         }
       } else {
-        payload.slug = await uniqueSlug(trx, "prompts", data.slug || data.title, {
-          fallback: "prompt",
-        });
+        payload.slug = await uniqueSlug(
+          trx,
+          "prompts",
+          data.slug || data.title,
+          {
+            fallback: "prompt",
+          },
+        );
         const [newId] = await trx("prompts")
           .insert({ ...payload, created_at: toSqlTimestamp() })
           .returning("id");
@@ -190,7 +194,7 @@ class PromptRepository {
             data.tags
               .split(",")
               .map((t) => t.trim())
-              .filter(Boolean)
+              .filter(Boolean),
           ),
         ];
 
@@ -198,8 +202,12 @@ class PromptRepository {
           let tagRecord = await trx("tags").where({ name }).first("id");
 
           if (!tagRecord) {
-            const tSlug = await uniqueSlug(trx, "tags", name, { fallback: "tag" });
-            const [tId] = await trx("tags").insert({ name, slug: tSlug }).returning("id");
+            const tSlug = await uniqueSlug(trx, "tags", name, {
+              fallback: "tag",
+            });
+            const [tId] = await trx("tags")
+              .insert({ name, slug: tSlug })
+              .returning("id");
             tagRecord = { id: typeof tId === "object" ? tId.id : tId };
           }
 
@@ -215,7 +223,9 @@ class PromptRepository {
   }
 
   async isPublished(id) {
-    const row = await this.db("prompts").where({ id, status: "PUBLISHED" }).first("id");
+    const row = await this.db("prompts")
+      .where({ id, status: "PUBLISHED" })
+      .first("id");
     return Boolean(row);
   }
 
@@ -258,9 +268,14 @@ class PromptRepository {
 
   async delete(id) {
     return this.db.transaction(async (trx) => {
-      const images = await trx("prompt_images").where({ prompt_id: id }).select("filename");
+      const images = await trx("prompt_images")
+        .where({ prompt_id: id })
+        .select("filename");
       const deleted = await trx("prompts").where({ id }).del();
-      return { deleted, imageFiles: deleted ? images.map((i) => i.filename) : [] };
+      return {
+        deleted,
+        imageFiles: deleted ? images.map((i) => i.filename) : [],
+      };
     });
   }
 
@@ -282,7 +297,9 @@ class PromptRepository {
       if (!image) {
         return null;
       }
-      await trx("prompt_images").where({ id: imageId, prompt_id: promptId }).del();
+      await trx("prompt_images")
+        .where({ id: imageId, prompt_id: promptId })
+        .del();
       return image.filename;
     });
   }

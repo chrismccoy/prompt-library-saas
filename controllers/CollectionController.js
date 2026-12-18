@@ -61,7 +61,7 @@ class CollectionController {
     if (!collection) {
       throw new AppError(
         "We couldn't find that collection in your account.",
-        404
+        404,
       );
     }
 
@@ -79,14 +79,14 @@ class CollectionController {
     if (!collection) {
       throw new AppError(
         "Playlist not found or it has been set to private.",
-        404
+        404,
       );
     }
 
     let isFollowing = false;
     if (res.locals.currentUser) {
       const followed = await this.repo.getFollowedByUser(
-        res.locals.currentUser.id
+        res.locals.currentUser.id,
       );
       isFollowing = followed.some((f) => f.id === collection.id);
     }
@@ -104,7 +104,10 @@ class CollectionController {
 
     const collection = await this.repo.findPublicById(id);
     if (!collection) {
-      throw new AppError("Playlist not found or it has been set to private.", 404);
+      throw new AppError(
+        "Playlist not found or it has been set to private.",
+        404,
+      );
     }
 
     const isFollowing = await this.repo.toggleFollow(userId, id);
@@ -121,7 +124,7 @@ class CollectionController {
     if (!owned) {
       throw new AppError(
         "You do not have permission to modify this collection.",
-        403
+        403,
       );
     }
 
@@ -143,7 +146,7 @@ class CollectionController {
     if (!owned) {
       throw new AppError(
         "You do not have permission to modify this collection.",
-        403
+        403,
       );
     }
 

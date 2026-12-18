@@ -59,7 +59,10 @@ class LibraryController {
     const isFreePath = /\/free\/?$/.test(req.path);
 
     const qs = (key) => asString(req.query[key]).trim().slice(0, 100);
-    const page = Math.min(Math.max(parseInt(asString(req.query.page), 10) || 1, 1), 500);
+    const page = Math.min(
+      Math.max(parseInt(asString(req.query.page), 10) || 1, 1),
+      500,
+    );
 
     const { category: pCat, tag: pTag, model: pModel, q: pQuery } = req.params;
 
@@ -73,7 +76,10 @@ class LibraryController {
 
     const isSearch = !!query.q;
     const cacheable =
-      !isSearch && [query.category, query.tag, query.model].every((v) => SLUG_PATTERN.test(v));
+      !isSearch &&
+      [query.category, query.tag, query.model].every((v) =>
+        SLUG_PATTERN.test(v),
+      );
     const cacheKey = `lib_${query.category}_${query.tag}_${query.model}_${query.type}_${page}`;
 
     let result, categories, trending, engines;

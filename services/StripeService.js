@@ -44,7 +44,7 @@ class StripeService {
       return this.client.webhooks.constructEvent(
         payload,
         signature,
-        config.STRIPE_WEBHOOK_SECRET
+        config.STRIPE_WEBHOOK_SECRET,
       );
     } catch (err) {
       logger.error(err, "STRIPE_WEBHOOK_INTEGRITY_FAILURE");

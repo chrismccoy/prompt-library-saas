@@ -22,7 +22,7 @@ class PayPalService {
     }
 
     const authBuffer = Buffer.from(
-      `${config.PAYPAL_CLIENT_ID}:${config.PAYPAL_CLIENT_SECRET}`
+      `${config.PAYPAL_CLIENT_ID}:${config.PAYPAL_CLIENT_SECRET}`,
     ).toString("base64");
 
     const response = await fetch(`${this.baseUrl}/v1/oauth2/token`, {
@@ -62,7 +62,9 @@ class PayPalService {
         intent: "CAPTURE",
         purchase_units: [
           {
-            custom_id: couponCode ? `${customId}:${couponCode}` : String(customId),
+            custom_id: couponCode
+              ? `${customId}:${couponCode}`
+              : String(customId),
             amount: {
               currency_code: config.product.currency,
               value: amount,
@@ -117,7 +119,7 @@ class PayPalService {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-      }
+      },
     );
 
     const data = await response.json();

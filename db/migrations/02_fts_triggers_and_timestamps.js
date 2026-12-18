@@ -50,7 +50,7 @@ exports.up = async (knex) => {
     await knex.raw(
       `UPDATE ?? SET ?? = strftime('%Y-%m-%d %H:%M:%S', ?? / 1000, 'unixepoch')
        WHERE typeof(??) = 'integer'`,
-      [table, column, column, column]
+      [table, column, column, column],
     );
   }
 

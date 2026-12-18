@@ -24,7 +24,12 @@ class ExporterService {
     }
 
     for (const v of list) {
-      if (!v || typeof v.label !== "string" || v.value === undefined || v.value === null) {
+      if (
+        !v ||
+        typeof v.label !== "string" ||
+        v.value === undefined ||
+        v.value === null
+      ) {
         continue;
       }
       const text = String(v.value).trim();

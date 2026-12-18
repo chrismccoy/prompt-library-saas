@@ -1,6 +1,5 @@
 const { templateConfig } = require("./viewGlobals");
 
-
 module.exports = (repos, config) => {
   const safeConfig = templateConfig(config);
 
